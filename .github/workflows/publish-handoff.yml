@@ -17,6 +17,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Configure Git SHA-256 object format
+        run: git config --global extensions.objectFormat sha256
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.ref_name }}
