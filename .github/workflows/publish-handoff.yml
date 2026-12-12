@@ -17,12 +17,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Configure Git SHA-256 object format
-        run: git config --global extensions.objectFormat sha256
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.ref_name }}
-          persist-credentials: false
+      - name: Checkout SHA-256 repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_NAME: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GH_REPO}.git"
+          git -c "http.extraHeader=Authorization: bearer ${GH_TOKEN}" fetch --depth=1 origin "refs/heads/${REF_NAME}:refs/remotes/origin/${REF_NAME}"
+          git checkout --detach "refs/remotes/origin/${REF_NAME}"
       - name: Validate manifest and reconstruct files
         env:
           REF_NAME: ${{ github.ref_name }}
