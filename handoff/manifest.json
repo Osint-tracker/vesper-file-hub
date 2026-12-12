@@ -1,0 +1,25 @@
+{
+  "tag": "12A-private",
+  "mode": "private",
+  "private_handoff": true,
+  "redistribution_verified": false,
+  "encryption": {
+    "format": "7z",
+    "cipher": "AES-256",
+    "names_encrypted": true
+  },
+  "files": [
+    {
+      "name": "Vesper_12A_Osowiec_private.7z",
+      "size": 416614017,
+      "sha256": "a3966bdc53aeda83a945b0af853bda5c649a7f6b6538d7ffb6a3d15e83c78442",
+      "parts": [
+        "Vesper_12A_Osowiec_private.7z.part0000",
+        "Vesper_12A_Osowiec_private.7z.part0001",
+        "Vesper_12A_Osowiec_private.7z.part0002",
+        "Vesper_12A_Osowiec_private.7z.part0003",
+        "Vesper_12A_Osowiec_private.7z.part0004"
+      ]
+    }
+  ]
+}
