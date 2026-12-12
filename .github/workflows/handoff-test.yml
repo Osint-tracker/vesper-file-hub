@@ -1,0 +1,24 @@
+name: Verify release upload
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/handoff-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Upload harmless test and verify public download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'Vesper File Hub download test' > vesper-handoff-test.txt
+          gh release upload handoff-test vesper-handoff-test.txt --repo "$GH_REPO"
+          curl --fail --silent --show-error --location --retry 3 "https://github.com/$GH_REPO/releases/download/handoff-test/vesper-handoff-test.txt" -o downloaded.txt
+          cmp vesper-handoff-test.txt downloaded.txt
+          sha256sum downloaded.txt
