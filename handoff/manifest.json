@@ -1,0 +1,22 @@
+{
+  "tag": "12A-evidence",
+  "redistribution_verified": true,
+  "files": [
+    {
+      "name": "RELAZIONE_12A.md",
+      "size": 14790,
+      "sha256": "09ec925b1a379f86e4648fbaaf7facf407d554aaedcc825f4e09585d6440d814",
+      "parts": [
+        "RELAZIONE_12A.md.part0000"
+      ]
+    },
+    {
+      "name": "Vesper_12A_Prove_e_patch.zip",
+      "size": 21551033,
+      "sha256": "ae882f7be06e0717af09e70da07482b11e849c67ebd853921cd9d112866e31f8",
+      "parts": [
+        "Vesper_12A_Prove_e_patch.zip.part0000"
+      ]
+    }
+  ]
+}

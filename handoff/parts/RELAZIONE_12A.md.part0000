@@ -1,0 +1,94 @@
+# Vesper Engine • Osowiec 12A
+**12 dicembre 2026 · Prototipo giocabile per revisione**
+
+La linea muta segue il viaggio di un dispaccio dal ricovero della guarnigione fino al forte. Il turno di notte riporta il giocatore sul ponte, dopo l’evacuazione. Il crollo della galleria impone di passare dagli uffici e seguire il filo rosso fino all’archivio. I due turni hanno un finale e si possono percorrere dallo stesso menu.
+
+Avviare con Godot 4.7.2, renderer Mobile, dalla directory di project.godot con `godot --path . -- --dev`. Scegliere **Missioni → Osowiec → Briefing → Avvia Operazione**. E per interagire, Tab per il taccuino, Esc per la pausa, Invio sulle schermate di fine segmento. Dettagli tecnici in ISTRUZIONI_HANDOFF.md.
+
+## Provenienza e perimetro
+
+- GitHub privato Osint-tracker/Vesper-engine, Release phase-12.0. Il primo allegato non era scaricabile. Al nuovo tentativo l’allegato 870161418 era completo. L’archivio Vesper_12_0_Campaign_Foundation.zip conservato in sola lettura misura 413250103 byte, contiene 2069 file e supera il controllo CRC. SHA-256 `2cea5891cdd7e557ae34c66dac0e1a965c237909dd11a379f7c136d40128a341`.
+- Branch locale osowiec-12a creato dallo snapshot verificato 2dbb1ad. Nel repository remoto era disponibile la Release con il README. Mancano lo storico Windows, il cumulativo per Windows e il precedente ISTRUZIONI_HANDOFF.md. Il documento qui allegato è nuovo. Nessun aggiornamento remoto, tag di approvazione, acquisto o EXE.
+- Campagna Codex 1.1.0. La ricerca circoscritta a workspace, allegati e repository pertinente accessibile ha restituito i documenti storici ma nessun sorgente di quella versione. Gli 86 controlli descritti nei documenti non sono riproducibili qui. TPS, abilità action, boss e territori successivi restano fuori da questa consegna.
+- Mandato integrale e tre addendum in design/CURRENT_TASK.md. Il mandato precedente è archiviato in design/CURRENT_TASK_12_0.md. Le ipotesi e le fonti storiche secondarie sono in design/WORLD_BIBLE.md. Le distanze sono compresse. Il 6 agosto il forte resiste. L’ispezione e la vicenda di Lev e Mira sono finzione. Identità dei protagonisti, ordine narrativo e cause ultime del fenomeno rimangono aperti.
+
+## Cosa è stato costruito
+
+| Blocco | Risultato osservabile |
+|---|---|
+| M1 | Scavo nel terreno, tavolati, ricoveri, sacchi, due rami di trincea e ricongiungimento. Verifica delle due direttrici con una capsula alta 1,80 m e larga 0,68 m. |
+| M2 | Zona umida con sentiero tra le canne, ferrovia, posto telegrafico, fossato e ponte. Fronte in muratura, terrapieno, galleria voltata, quattro vani laterali e corridoio di servizio. |
+| M3 | Due sezioni registrate, sette interazioni russe e cinque tedesche, tre documenti, due compagni, tre sentinelle e un incontro anomalo. Feedback audiovisivo e rallentamento nell’area di pericolo fittizia. Checkpoint in memoria, morte e ripresa, transizione e conclusione. |
+| M4 | Luce estiva e foschia all’alba, seconda visita in luce fredda con lampade spente, frana e cambio di percorso. Sciarpa rossa, sequenza sonora e quaderno collegano le prospettive. |
+| M5 | Regressioni, prove di movimento, catture, pianta estratta a runtime, verifiche binarie e pacchetti di consegna. |
+
+Le scene osowiec.tscn e osowiec_ispezione.tscn richiamano gli stessi script in scripts/osowiec. Il terreno è costruito all’avvio. Il registro alternativo data/campaign/development.tres usa una definizione di missione con dotazione esplicita, fuori dall’ordine canonico. Valico Nord rimane l’unica voce della progressione. Il completamento in modalità di verifica conserva la sessione salvata. I due turni hanno risorse iniziali diverse e condividono il taccuino del prologo. Le scelte manuali di impostazioni restano globali.
+
+## Download effettivi e funzionamento delle API
+
+**Sketchfab.** Autenticazione, Data API e Download API ufficiali hanno funzionato. Ho scaricato sette GLB, di cui cinque sono nuovi asset del prologo. Ho confrontato gli hash degli originali con i metadati locali di acquisizione e verificato separatamente i file esportati da Blender. Le licenze CC BY 4.0 sono quelle dichiarate sulle pagine dei modelli. Rimane necessaria la verifica della provenienza dei componenti prima di una pubblicazione commerciale.
+
+**Poly Haven.** Ho ottenuto i metadati e scaricato il panorama HDR 1K. La dimensione e il digest MD5 coincidono con quelli dell’API. Il file distribuito è identico al download. Il registro conserva anche lo SHA-256. **GitHub.** Il secondo tentativo autenticato ha recuperato l’intera Release. Le credenziali sono rimaste fuori da progetto e allegati.
+
+| Asset integrato e fonte | Autore | Download in byte | File distribuito in assets/osowiec | Byte | Triangoli nel GLB |
+|---|---|---:|---|---:|---:|
+| [Weathered Sandbag - 2048px²](https://sketchfab.com/3d-models/weathered-sandbag-2048px2-aff19e0501834ccaaf2c178a0f23751e) | Mark Peters | 4 048 072 | `bag.glb` | 108 792 | 970 |
+| [Russian Imperial Furazhka (Cap) 1914](https://sketchfab.com/3d-models/russian-imperial-furazhka-cap-1914-bd10b94e01c64b7082de13caf5a6a266) | Vasikle | 3 866 812 | `cap.glb` | 89 096 | 380 |
+| [German WW1 Officer's Cap](https://sketchfab.com/3d-models/german-ww1-officers-cap-d6a9124ca56545aaba5c282456f22f35) | dawiderodawid | 7 850 080 | `german.glb` | 579 388 | 2507 |
+| [Mosin Nagant 1891](https://sketchfab.com/3d-models/mosin-nagant-1891-359c819c00404a4fbde3e292947ab50f) | Anick_Schwartz | 4 288 432 | `field.glb` | 809 076 | 6462 |
+| [Reeds low poly](https://sketchfab.com/3d-models/reeds-low-poly-a8923e7b4fd44c2c9ba7f006fb952626) | daniel.2U | 41 532 | `reeds.glb` | 37 524 | 492 |
+| [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal (originale), Jarod Guest (modifica cielo) | 1 435 119 | `sky.hdr` | 1 435 119 | — |
+
+I primi cinque file provengono da Sketchfab, l’ultimo da Poly Haven con licenza CC0. Le dimensioni in tabella escludono le immagini estratte da Godot, elencate separatamente nel manifest dei binari. Gli hash, le modifiche, la data e le attribuzioni sono in assets/ASSET_AUDIT_12A.json e LICENSES.md.
+
+**Due download di verifica.** [Rus soldier di Chernov-Egor](https://sketchfab.com/3d-models/rus-soldier-141a9aabccff45a7b4caf5031effa3ac) era privo di animazioni e presentava dubbi sulla provenienza e sull’epoca degli accessori. È escluso dal progetto. [Sandbags di VyrianStudios](https://sketchfab.com/3d-models/sandbags-17f28fa711a44f5694a5bcf3a9d96899) coincide byte per byte con la barricata già presente nella 12.0. In trincea viene ripetuto il nuovo sacco singolo di Mark Peters. Per entrambi i download di verifica, dimensioni e hash sono in design/OSOWIEC_ASSET_AUDIT.md. I candidati esaminati soltanto a catalogo, tra cui il medico del 1916, non figurano fra i download.
+
+## Asset riusati e placeholder
+
+- **Personaggi, viste 01, 02 e 17.** Lev, Mira, le sentinelle e Lev alterato usano provvisoriamente il corpo animato Panzergrenadier già disponibile, con casco, reti e giberne nascosti. I berretti sono modelli scaricati. La sciarpa, la cintura, la tracolla e la parte inferiore della giubba sono forme semplificate montate sullo scheletro. Volti, pose e costumi restano troppo simili. Nessun nuovo personaggio completo con rig storico è entrato nel progetto. Anche il modello scenico comune e le animazioni in soggettiva della 11A sono una soluzione temporanea.
+- **Vegetazione, viste 06–07.** Le canne sono un modello reale scaricato e ripetuto. Gli alberi spogli provengono dalla libreria precedente. La bassa varietà di specie, le ripetizioni e il profilo invernale degli alberi limitano la credibilità estiva.
+- **Terreno e palude, viste 06–08.** Il rilievo è una superficie generata in Godot con materiali già disponibili. L’acqua è un piano con una normale riutilizzata. Sponde, fondali e transizioni tra terra asciutta, fango e acqua sono provvisori. Il cielo è l’unica nuova risorsa di Poly Haven. Non sono stati scaricati nuovi pacchetti di terreno, bosco o acqua.
+- **Fortificazioni e interni, viste 09–16.** Archi, terrapieni, ponte e gallerie sono costruiti con moduli di progetto. Le superfici di mattoni, cemento e legno e gli arredi, fra cui brande, lanterne, casse e tavoli, provengono dalla 12.0. La pianta è una sintesi giocabile del luogo. Le proporzioni restano da verificare su documentazione architettonica primaria.
+
+## Verifiche automatiche
+
+| Gruppo | Esito dopo i ricontrolli |
+|---|---|
+| Fonderia, 10A, 10B, 10C | 9/9, 8/8, 11/11, 4/4 |
+| Arsenale, nemici, Risonanza | 12/12, 12/12, 19/19 |
+| Campagna 12.0 | 12/12, inclusi registro, migrazione, Easter egg e attraversamento completo di Valico Nord |
+| Osowiec | 37/37, di cui 16 interni, 12 misti e 9 con input sintetici |
+| Geometria M1 | 2/2 rami, campioni ogni 25 cm |
+
+Gli **87 scenari preesistenti** sono superati dopo riesecuzione della suite interessata. Nel primo giro standard, 86/87 in test/full. Il quaderno di Mira oscurava il documento omonimo della Fonderia nel taccuino. Il testo su disco era invariato. Ora gli ID usano il prefisso osw_, le risorse registrano i propri documenti e un conflitto fra sezioni viene segnalato. Test 12.0 originale invariato, 12/12 in test/campaign-recheck. Anche il controllo mirato della 11C sul taccuino è passato. I due ultimi test 12A verificano i testi dopo la registrazione simultanea. L’esito finale 12A è in test/12a-final, quello precedente da 35 controlli in test/osowiec.
+
+Passata aggiuntiva legacy in corso di sviluppo, 55/56 iniziali. Mancava lo ZIP esterno 09C. Il test 10C conserva il percorso 09C e accetta in sua assenza un riferimento esplicito VESPER_BASELINE_12. Verifica prima il digest completo dello ZIP 12.0, poi i cinque prefissi SHA-256 pubblicati nella relazione 10C e tutti i digest dei file estratti. Ricontrollo 4/4 in test/legacy-recheck. Risultato combinato 56/56. Nessun confronto diretto con lo ZIP 09C e nessuna nuova passata separata resonance=off.
+
+E3. VesperMission isola i percorsi di salvataggio e impostazioni delle suite *_tests.gd prima della migrazione. Il lanciatore Linux aggiunge un profilo temporaneo per processo e verifica due sentinelle byte per byte e l’assenza di backup inattesi. I JSON sentinels.json riportano gli hash controllati. Il profilo Windows del proprietario non è stato aperto. Nome del progetto e percorsi ordinari invariati.
+
+Il test 12A utilizza il menu e il controller reali. Alterna input, chiamate interne e riposizionamenti. Per alcune prove di percorrenza viene sospesa l’IA. Due rientri dopo la morte verificano i checkpoint nelle rispettive prospettive. È stata corretta una parete che impediva il passaggio a est. La verifica della navigazione aspetta la sincronizzazione della mappa. Non è stato svolto un playtest umano continuo.
+
+## Osservazione visiva e prestazioni
+
+Godot 4.7.2 stabile su Linux, quota di due CPU e 8 GiB. Renderer Mobile Vulkan su llvmpipe, display virtuale, audio Dummy. Per la sola cattura il pool è stato limitato a otto thread con una configurazione temporanea, esclusa dallo ZIP. Balanced a 1152 × 648, passo fisso per il rendering. Nelle 18 viste, comprese le carte finali, sono stati rilevati i seguenti intervalli.
+
+| Sequenza | Chiamate di disegno visibili | Primitive visibili | Primitive delle ombre |
+|---|---:|---:|---:|
+| Linea | 15–197 | 59 828–434 884 | 125 016–435 096 |
+| Ispezione | 16–80 | 70 766–171 232 | 142 434–201 118 |
+
+I contatori del viewport sono in viste/metrics_*.json. Nessun valore FPS software viene usato come benchmark. Materiali condivisi, MultiMesh, geometria importata con LOD dove disponibili, alberi a distanza limitata e vegetazione senza ombre. La scena usa luce dinamica. Nessun nuovo bake. Normal, Balanced e Low restano disponibili. Il target di 30 FPS su Vega 7 va misurato.
+
+Le viste sono catture statiche in-engine in posa. Lo script sposta il giocatore, ferma l’IA e usa le interazioni per avanzare. Nei due ritratti nasconde il modello in soggettiva e restringe il campo visivo. Le viste 09–11 e 13–15 hanno coordinate e mira corrispondenti. Le viste 01 e 17 mostrano Lev. Le viste 04–05 mostrano i due rami, 12 e 18 gli esiti. La pianta rappresenta le celle navigabili e i nodi obiettivo. Le due linee in palude seguono i punti di prova. Nessuna immagine generata è usata come prova.
+
+### Limiti tecnici della sessione
+
+Il primo tentativo di cattura software si è bloccato. Per completare le due serie ho usato un display virtuale Xvfb con Vulkan su CPU, otto thread nel pool di Godot e cinque per llvmpipe. I processi pesanti sono stati eseguiti in sequenza. Queste opzioni locali sono escluse dal progetto. I due errori di apertura socket dell’editor riguardano il server TCP locale del sandbox. L’importazione pulita è arrivata a termine e ha permesso di ripetere i controlli in modalità headless. Le prove audio coprono le chiamate di gioco, senza verifica d’ascolto.
+
+## Limiti e prossime verifiche
+
+- Obiettivo 5–7 minuti più 3–5 minuti. L’ispezione è breve e le durate restano da misurare. Servono un giro umano con IA attiva e verifiche su difficoltà, leggibilità delle interazioni e ritmo. I dialoghi sono sottotitolati, senza doppiaggio. Il ricovero iniziale è un’opera avanzata della guarnigione.
+- Personaggi provvisori su corpo animato condiviso, superfici e accessori adattati. Stesso modello di equipaggiamento per le due prospettive e animazioni in prima persona riusate. Mancano rig e costumi storici definitivi, personalizzazione dei volti e verifica filologica. Le fonti esterne e la selezione sono in design/OSOWIEC_ASSET_AUDIT.md. Cinque modelli CC BY 4.0 e un cielo CC0, con attribuzioni in LICENSES.md e dettagli in assets/ASSET_AUDIT_12A.json. BINARI_12A.txt elenca 50 file per 4 315 280 byte inclusi i derivati di importazione.
+- Alcuni arredi sono scenografici, i bordi della palude sono provvisori e la navigazione a celle approssima gli ingombri. Restano ripetizioni nelle arcate e nei materiali, vegetazione e superfici dell’acqua da rifinire. Qualità commerciale da valutare. Restano aperte le questioni pregresse del backlog, compresa la provenienza commerciale della clip del rapido.
+- Avvisi in uscita su ObjectDB e risorse ancora attive, anche audio. Nelle suite storiche si osservano avvisi su giunzioni navmesh e stati musicali. Nel rendering software compaiono conversioni RGB8 e limiti del subsurface scattering. I socket locali di editor sono limitati nel sandbox. I controlli funzionali sono distinti da questi avvisi.
+- Il prossimo passo è la revisione del prologo su PC, compreso il controllo visivo dei due turni. Non sono state avviate le fasi successive.
