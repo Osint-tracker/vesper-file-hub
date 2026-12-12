@@ -1,0 +1,105 @@
+name: Publish Vesper handoff
+on:
+  push:
+    branches: ['handoff/**']
+    paths: ['handoff/manifest.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vesper-publish-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event.repository.private == false && startsWith(github.ref, 'refs/heads/handoff/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate manifest and reconstruct files
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re
+          root = pathlib.Path('handoff')
+          m = json.loads((root / 'manifest.json').read_text())
+          tag = m['tag']
+          if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}', tag) or os.environ['REF_NAME'] != 'handoff/' + tag:
+              raise SystemExit('Invalid tag or branch')
+          if m.get('redistribution_verified') is not True:
+              raise SystemExit('Explicit redistribution clearance required before public staging')
+          files = m['files']
+          if not isinstance(files, list) or not 1 <= len(files) <= 50:
+              raise SystemExit('Invalid number of files')
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'vesper-release'
+          out.mkdir()
+          used = set()
+          total = 0
+          checks = []
+          for f in files:
+              name, size, digest, parts = f['name'], f['size'], f['sha256'], f['parts']
+              if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,199}', name) or name in used or name == 'SHA256SUMS.txt':
+                  raise SystemExit('Invalid or duplicate filename')
+              used.add(name)
+              if type(size) is not int or not 0 < size < 2 * 1024**3 or not re.fullmatch(r'[a-f0-9]{64}', digest):
+                  raise SystemExit('Invalid size or SHA-256')
+              total += size
+              if total > 4 * 1024**3:
+                  raise SystemExit('Batch exceeds 4 GiB; use separate releases')
+              if not isinstance(parts, list) or not 1 <= len(parts) <= 100 or len(set(parts)) != len(parts):
+                  raise SystemExit('Invalid part list')
+              h = hashlib.sha256()
+              n = 0
+              with (out / name).open('xb') as dest:
+                  for i, part in enumerate(parts):
+                      if part != f'{name}.part{i:04d}':
+                          raise SystemExit('Invalid part name or sequence')
+                      p = root / 'parts' / part
+                      if p.is_symlink() or not p.is_file() or not 0 < p.stat().st_size <= 80 * 1024**2:
+                          raise SystemExit('Missing or invalid part')
+                      with p.open('rb') as src:
+                          while b := src.read(1024**2):
+                              n += len(b)
+                              if n > size:
+                                  raise SystemExit('File larger than manifest')
+                              h.update(b)
+                              dest.write(b)
+              if n != size or h.hexdigest() != digest:
+                  raise SystemExit('Integrity mismatch: ' + name)
+              checks.append(f'{digest}  {name}')
+          (out / 'SHA256SUMS.txt').write_text('\n'.join(checks) + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as f:
+              f.write('RELEASE_TAG=' + tag + '\n')
+              f.write('RELEASE_DIR=' + str(out) + '\n')
+          PY
+      - name: Create draft, upload assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite. Inspect it manually."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GH_REPO" --target main --draft --title "Vesper $RELEASE_TAG" --notes "Automated handoff. Verify SHA256SUMS.txt before use."
+          gh release upload "$RELEASE_TAG" "$RELEASE_DIR"/* --repo "$GH_REPO"
+          gh release edit "$RELEASE_TAG" --repo "$GH_REPO" --draft=false
+      - name: Verify anonymous download of all assets
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/vesper-verify"
+          for f in "$RELEASE_DIR"/*; do
+            name="$(basename "$f")"
+            curl --fail --silent --show-error --location --retry 4 --retry-all-errors "https://github.com/$GH_REPO/releases/download/$RELEASE_TAG/$name" -o "$RUNNER_TEMP/vesper-verify/$name"
+            cmp "$f" "$RUNNER_TEMP/vesper-verify/$name"
+            echo "Verified: https://github.com/$GH_REPO/releases/download/$RELEASE_TAG/$name"
+          done
