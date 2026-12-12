@@ -42,11 +42,23 @@ jobs:
           tag = m['tag']
           if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,63}', tag) or os.environ['REF_NAME'] != 'handoff/' + tag:
               raise SystemExit('Invalid tag or branch')
-          if m.get('redistribution_verified') is not True:
-              raise SystemExit('Explicit redistribution clearance required before public staging')
+          mode = m.get('mode', 'public')
+          if mode == 'public':
+              if m.get('private_handoff', False) is not False or m.get('redistribution_verified') is not True:
+                  raise SystemExit('Public mode requires explicit redistribution clearance')
+          elif mode == 'private':
+              if m.get('private_handoff') is not True or m.get('redistribution_verified') is not False:
+                  raise SystemExit('Private mode must not assert public redistribution clearance')
+              encryption = m.get('encryption')
+              if encryption != {'format': '7z', 'cipher': 'AES-256', 'names_encrypted': True}:
+                  raise SystemExit('Private mode requires 7z AES-256 with encrypted names')
+          else:
+              raise SystemExit('Unknown handoff mode')
           files = m['files']
           if not isinstance(files, list) or not 1 <= len(files) <= 50:
               raise SystemExit('Invalid number of files')
+          if mode == 'private' and len(files) != 1:
+              raise SystemExit('Private mode requires exactly one encrypted archive')
           out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'vesper-release'
           out.mkdir()
           used = set()
@@ -82,11 +94,18 @@ jobs:
                               dest.write(b)
               if n != size or h.hexdigest() != digest:
                   raise SystemExit('Integrity mismatch: ' + name)
+              if mode == 'private':
+                  if not name.lower().endswith('.7z'):
+                      raise SystemExit('Private handoff must be a .7z archive')
+                  with (out / name).open('rb') as archive:
+                      if archive.read(6) != b"7z\xbc\xaf'\x1c":
+                          raise SystemExit('Private handoff is not a 7z archive')
               checks.append(f'{digest}  {name}')
           (out / 'SHA256SUMS.txt').write_text('\n'.join(checks) + '\n')
           with open(os.environ['GITHUB_ENV'], 'a') as f:
               f.write('RELEASE_TAG=' + tag + '\n')
               f.write('RELEASE_DIR=' + str(out) + '\n')
+              f.write('HANDOFF_MODE=' + mode + '\n')
           PY
       - name: Create draft, upload assets and publish
         env:
@@ -98,7 +117,14 @@ jobs:
             echo "Release already exists; refusing to overwrite. Inspect it manually."
             exit 1
           fi
-          gh release create "$RELEASE_TAG" --repo "$GH_REPO" --target main --draft --title "Vesper $RELEASE_TAG" --notes "Automated handoff. Verify SHA256SUMS.txt before use."
+          if [[ "$HANDOFF_MODE" == private ]]; then
+            RELEASE_TITLE="Vesper $RELEASE_TAG (private encrypted handoff)"
+            RELEASE_NOTES="Automated encrypted private handoff. The separately communicated password is not stored here; redistribution clearance is not asserted. Verify SHA256SUMS.txt before use."
+          else
+            RELEASE_TITLE="Vesper $RELEASE_TAG"
+            RELEASE_NOTES="Automated public handoff. Verify SHA256SUMS.txt before use."
+          fi
+          gh release create "$RELEASE_TAG" --repo "$GH_REPO" --target main --draft --title "$RELEASE_TITLE" --notes "$RELEASE_NOTES"
           gh release upload "$RELEASE_TAG" "$RELEASE_DIR"/* --repo "$GH_REPO"
           gh release edit "$RELEASE_TAG" --repo "$GH_REPO" --draft=false
       - name: Verify anonymous download of all assets
